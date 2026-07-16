@@ -1,972 +1,809 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Une invitation au restaurant, rien que pour toi." />
-  <title>Une invitation rien que pour toi</title>
-
-  <style>
-    :root {
-      --cream: #f7f0e6;
-      --paper: rgba(255, 252, 247, 0.95);
-      --rose: #b95f73;
-      --rose-dark: #874153;
-      --sage: #7f9474;
-      --ink: #473d39;
-      --muted: #756965;
-      --line: rgba(108, 80, 72, 0.15);
-      --shadow: 0 28px 80px rgba(83, 59, 53, 0.18);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 22px;
-      overflow-x: hidden;
-      display: grid;
-      place-items: center;
-      font-family: Arial, Helvetica, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 15%, rgba(185, 95, 115, 0.18), transparent 28%),
-        radial-gradient(circle at 88% 85%, rgba(127, 148, 116, 0.20), transparent 28%),
-        linear-gradient(135deg, #faf4ea 0%, #eee2d2 100%);
-    }
-
-    body::before,
-    body::after {
-      content: "❀";
-      position: fixed;
-      z-index: 0;
-      pointer-events: none;
-      font-family: Georgia, serif;
-      font-size: clamp(12rem, 25vw, 24rem);
-      line-height: 1;
-      opacity: 0.055;
-    }
-
-    body::before {
-      left: -5rem;
-      top: -6rem;
-      color: var(--rose);
-      transform: rotate(-18deg);
-    }
-
-    body::after {
-      right: -4rem;
-      bottom: -7rem;
-      color: var(--sage);
-      transform: rotate(18deg);
-    }
-
-    .page {
-      position: relative;
-      z-index: 2;
-      width: min(94vw, 780px);
-      min-height: 600px;
-      padding: 28px;
-      border: 1px solid var(--line);
-      border-radius: 30px;
-      background: var(--paper);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
-      overflow: hidden;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      margin-bottom: 26px;
-    }
-
-    .brand {
-      flex: 0 0 auto;
-      color: var(--sage);
-      font-family: Georgia, "Times New Roman", serif;
-      letter-spacing: 0.14rem;
-      white-space: nowrap;
-    }
-
-    .progress {
-      flex: 1;
-      height: 8px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: #eadfd4;
-    }
-
-    .progress span {
-      display: block;
-      width: 20%;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--sage), var(--rose));
-      transition: width 0.35s ease;
-    }
-
-    .step {
-      display: none;
-      min-height: 490px;
-      animation: reveal 0.35s ease both;
-    }
-
-    .step.active {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .eyebrow {
-      margin: 0 0 10px;
-      color: var(--sage);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.16rem;
-      text-transform: uppercase;
-    }
-
-    h1,
-    h2 {
-      margin: 0;
-      color: var(--rose-dark);
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 500;
-      text-wrap: balance;
-    }
-
-    h1 {
-      font-size: clamp(2.5rem, 7vw, 4.8rem);
-      line-height: 1.03;
-    }
-
-    h2 {
-      font-size: clamp(2rem, 5vw, 3.35rem);
-      line-height: 1.08;
-    }
-
-    .intro,
-    .hint,
-    .note {
-      max-width: 640px;
-      margin: 18px 0 28px;
-      color: var(--muted);
-      font-size: 1.04rem;
-      line-height: 1.72;
-    }
-
-    .invitation-buttons {
-      position: relative;
-      min-height: 190px;
-      margin-top: 12px;
-    }
-
-    #yesBtn,
-    #noBtn {
-      position: absolute;
-      top: 48px;
-      min-width: 145px;
-    }
-
-    #yesBtn {
-      left: 21%;
-    }
-
-    #noBtn {
-      left: 59%;
-      z-index: 4;
-    }
-
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 15px 23px;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-      transition:
-        transform 0.18s ease,
-        box-shadow 0.18s ease,
-        opacity 0.18s ease,
-        background 0.18s ease;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .primary {
-      color: white;
-      background: linear-gradient(135deg, #c86f83, #a64d62);
-      box-shadow: 0 12px 28px rgba(166, 77, 98, 0.25);
-    }
-
-    .secondary {
-      color: var(--ink);
-      background: #eee4d8;
-    }
-
-    .choices {
-      display: grid;
-      gap: 13px;
-      margin: 6px 0 28px;
-    }
-
-    .choice {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      width: 100%;
-      padding: 17px 18px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.64);
-      cursor: pointer;
-      transition:
-        transform 0.18s ease,
-        border-color 0.18s ease,
-        background 0.18s ease;
-    }
-
-    .choice:hover {
-      transform: translateY(-2px);
-      border-color: rgba(185, 95, 115, 0.38);
-    }
-
-    .choice.selected {
-      border-color: var(--rose);
-      background: rgba(185, 95, 115, 0.10);
-      box-shadow: inset 0 0 0 1px rgba(185, 95, 115, 0.11);
-    }
-
-    .choice input {
-      accent-color: var(--rose);
-      transform: scale(1.15);
-    }
-
-    .calendar {
-      display: grid;
-      gap: 22px;
-      margin: 8px 0 28px;
-    }
-
-    .date-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .date-card {
-      padding: 15px 12px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.64);
-      color: var(--ink);
-      text-align: center;
-      box-shadow: none;
-    }
-
-    .date-card:hover {
-      border-color: rgba(185, 95, 115, 0.38);
-    }
-
-    .date-card.selected {
-      border-color: var(--rose);
-      background: rgba(185, 95, 115, 0.10);
-      box-shadow: inset 0 0 0 1px rgba(185, 95, 115, 0.11);
-    }
-
-    .date-card .weekday {
-      display: block;
-      color: var(--sage);
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.08rem;
-      text-transform: uppercase;
-    }
-
-    .date-card .day {
-      display: block;
-      margin: 4px 0 2px;
-      color: var(--rose-dark);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.55rem;
-    }
-
-    .date-card .month {
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
-    .slot-panel {
-      padding: 18px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.52);
-    }
-
-    .slot-title {
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .slots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .slot-btn {
-      border: 1px solid var(--line);
-      background: #f2e9de;
-      color: var(--ink);
-      box-shadow: none;
-    }
-
-    .slot-btn.selected {
-      color: white;
-      border-color: transparent;
-      background: linear-gradient(135deg, #c86f83, #a64d62);
-      box-shadow: 0 10px 22px rgba(166, 77, 98, 0.20);
-    }
-
-    .actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 12px;
-      margin-top: auto;
-      padding-top: 18px;
-    }
-
-    .summary {
-      margin: 24px 0;
-      padding: 20px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.60);
-      line-height: 1.8;
-    }
-
-    .summary strong {
-      color: var(--rose-dark);
-    }
-
-    .status {
-      min-height: 24px;
-      margin-top: 14px;
-      color: var(--sage);
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .status.error {
-      color: #9a4254;
-    }
-
-    .thankyou {
-      align-items: center;
-      text-align: center;
-    }
-
-    .thankyou .note {
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .petal {
-      position: fixed;
-      top: -40px;
-      z-index: 30;
-      pointer-events: none;
-      animation: fall linear forwards;
-    }
-
-    .botanical {
-      position: fixed;
-      z-index: 0;
-      pointer-events: none;
-      color: rgba(127, 148, 116, 0.12);
-      animation: drift 11s ease-in-out infinite alternate;
-    }
-
-    .b1 { left: 8%; top: 24%; font-size: 2.4rem; }
-    .b2 { right: 11%; top: 18%; font-size: 3rem; animation-delay: -3s; }
-    .b3 { left: 14%; bottom: 14%; font-size: 2.8rem; animation-delay: -6s; }
-    .b4 { right: 15%; bottom: 16%; font-size: 2.2rem; animation-delay: -8s; }
-
-    @keyframes reveal {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes fall {
-      to {
-        transform: translate3d(var(--drift), 110vh, 0) rotate(540deg);
-        opacity: 0;
-      }
-    }
-
-    @keyframes drift {
-      from {
-        transform: translate3d(-9px, -7px, 0) rotate(-5deg);
-      }
-      to {
-        transform: translate3d(13px, 11px, 0) rotate(7deg);
-      }
-    }
-
-    @media (max-width: 640px) {
-      body {
-        padding: 12px;
-      }
-
-      .page {
-        min-height: 680px;
-        padding: 22px 18px;
-        border-radius: 24px;
-      }
-
-      .brand {
-        font-size: 0.82rem;
-      }
-
-      .date-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .invitation-buttons {
-        min-height: 220px;
-      }
-
-      #yesBtn {
-        left: 50%;
-        top: 30px;
-        transform: translateX(-50%);
-      }
-
-      #yesBtn:hover {
-        transform: translateX(-50%) translateY(-2px);
-      }
-
-      #noBtn {
-        left: 50%;
-        top: 115px;
-        transform: translateX(-50%);
-      }
-
-      .actions {
-        justify-content: stretch;
-      }
-
-      .actions button {
-        flex: 1;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une invitation rien que pour toi</title>
+<meta name="description" content="Une invitation au restaurant, rien que pour toi.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap');
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #EFE6D8;
+  }
+
+  body {
+    --paper: #FBF6EE;
+    --paper-deep: #F1E7D6;
+    --ink: #3B2A2E;
+    --wine: #7C2C3D;
+    --wine-deep: #5A1F2B;
+    --rose: #C98A93;
+    --sage: #7C8A5E;
+    --gold: #B08D57;
+    font-family: 'Jost', sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  .scene {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(176,141,87,0.07), transparent 45%),
+      linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
+    border: 1px solid rgba(176,141,87,0.35);
+    border-radius: 4px;
+    padding: 40px 30px 34px;
+    box-shadow: 0 20px 50px -20px rgba(90,31,43,0.35), 0 2px 8px rgba(90,31,43,0.08);
+    overflow: hidden;
+    transition: box-shadow 500ms ease;
+  }
+  .card-confirmed { box-shadow: 0 24px 60px -18px rgba(90,31,43,0.45), 0 2px 10px rgba(90,31,43,0.1); }
+
+  .corner { position: absolute; opacity: 0.9; }
+  .corner-tl { top: 6px; left: 6px; }
+  .corner-br { bottom: 6px; right: 6px; transform: scale(-1,-1); }
+
+  .mark-row { text-align: center; margin-bottom: 4px; }
+  .mark { font-size: 0.85rem; letter-spacing: 0.12em; color: var(--rose); }
+
+  .bloom-indicator { display: flex; justify-content: center; margin: 6px 0 2px; }
+
+  .kicker {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    font-size: 0.68rem;
+    color: var(--wine);
+    font-weight: 500;
+    margin: 2px 0 18px;
+  }
+
+  .eyebrow {
+    text-align: center;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin: 0 0 6px;
+  }
+
+  .step-viewport { position: relative; overflow: hidden; }
+  .step-inner { position: relative; }
+
+  @keyframes slideInR {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideInL {
+    from { opacity: 0; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .slide-in-r { animation: slideInR 420ms cubic-bezier(.22,1,.36,1); }
+  .slide-in-l { animation: slideInL 420ms cubic-bezier(.22,1,.36,1); }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.9rem;
+    line-height: 1.25;
+    text-align: center;
+    margin: 4px 0 14px;
+    color: var(--wine-deep);
+  }
+  .title.title-sm { font-size: 1.5rem; }
+
+  .body-text {
+    text-align: center;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: rgba(59,42,46,0.82);
+    margin: 0 auto 18px;
+    max-width: 34ch;
+  }
+
+  .tiny-note {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--sage);
+    margin-top: 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .submit-status {
+    min-height: 20px;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--sage);
+  }
+
+  .submit-status.is-error {
+    color: var(--wine);
+  }
+
+  .center-text { text-align: center; }
+
+  .choice-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .dodge-zone {
+    position: relative;
+    min-height: 120px;
+    margin-top: 8px;
+  }
+  .choice-row-q1 {
+    margin-top: 0;
+    align-items: flex-start;
+  }
+  .non-btn {
+    transition: left 340ms cubic-bezier(.34,1.56,.64,1), top 340ms cubic-bezier(.34,1.56,.64,1), transform 200ms ease, background 200ms ease;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+  }
+
+  .btn {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 11px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: none;
+    transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease, color 200ms ease, opacity 200ms ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:not(:disabled):hover { transform: translateY(-1px); }
+
+  .btn-primary {
+    background: var(--wine-deep);
+    color: var(--paper);
+    box-shadow: 0 8px 18px -8px rgba(90,31,43,0.6);
+  }
+  .btn-primary:not(:disabled):hover { background: var(--wine); }
+  .btn-primary.is-selected { background: var(--wine); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--wine-deep);
+    border-color: rgba(124,44,61,0.4);
+  }
+  .btn-outline:hover { background: rgba(124,44,61,0.06); }
+  .btn-outline.is-selected { background: var(--wine-deep); color: var(--paper); border-color: var(--wine-deep); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--sage);
+  }
+  .btn-ghost:hover { color: var(--wine-deep); }
+
+  .btn-small { padding: 7px 16px; font-size: 0.82rem; }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .option-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(176,141,87,0.35);
+    background: rgba(255,255,255,0.4);
+    cursor: pointer;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.82rem;
+    text-align: center;
+    color: var(--ink);
+    transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+  }
+  .option-card:hover { transform: translateY(-2px); border-color: var(--wine); }
+  .option-card.is-selected {
+    background: rgba(124,44,61,0.09);
+    border-color: var(--wine-deep);
+    box-shadow: inset 0 0 0 1px var(--wine-deep);
+  }
+  .option-emoji { font-size: 1.5rem; }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .date-chip {
+    padding: 9px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(176,141,87,0.35);
+    background: rgba(255,255,255,0.4);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    color: var(--ink);
+    transition: border-color 200ms ease, background 200ms ease;
+  }
+  .date-chip:hover { border-color: var(--wine); }
+  .date-chip.is-selected { background: var(--wine-deep); color: var(--paper); border-color: var(--wine-deep); }
+
+  .slot-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+
+  .recap-list { list-style: none; padding: 0; margin: 6px 0 6px; }
+  .recap-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 2px;
+    border-bottom: 1px dashed rgba(176,141,87,0.4);
+    font-size: 0.88rem;
+  }
+  .recap-list li:last-child { border-bottom: none; }
+  .recap-list span { color: var(--sage); }
+  .recap-list strong { font-weight: 500; color: var(--wine-deep); text-align: right; }
+
+  .seal-wrap {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(-26px) rotate(-14deg) scale(0.7);
+  }
+  .seal-drop {
+    animation: sealDrop 700ms cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes sealDrop {
+    0% { opacity: 0; transform: translateY(-26px) rotate(-14deg) scale(0.7); }
+    65% { opacity: 1; transform: translateY(2px) rotate(4deg) scale(1.06); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  }
+
+  .petals-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -14px;
+    background: var(--rose);
+    border-radius: 60% 0 60% 0;
+    opacity: 0.85;
+    animation-name: petalFall;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(340px) translateX(var(--drift)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+  }
+
+  ellipse.petal-svg {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 480ms ease, transform 480ms cubic-bezier(.34,1.56,.64,1);
+  }
+
+  @media (max-width: 380px) {
+    .card { padding: 32px 18px 28px; }
+    .title { font-size: 1.6rem; }
+  }
+</style>
 </head>
-
 <body>
-  <span class="botanical b1">❀</span>
-  <span class="botanical b2">𖥧</span>
-  <span class="botanical b3">✿</span>
-  <span class="botanical b4">𖧧</span>
 
-  <main class="page">
-    <div class="topbar">
-      <div class="brand">❀ UNE INVITATION ❀</div>
-      <div class="progress" aria-label="Progression">
-        <span id="progressBar"></span>
-      </div>
+<div class="scene">
+  <div class="card" id="card">
+    <svg class="corner corner-tl" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+      <path d="M4 4 C 4 26, 10 40, 30 44 C 18 46, 8 54, 6 68" fill="none" stroke="var(--sage)" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="30" cy="44" r="2.6" fill="var(--rose)"/>
+      <circle cx="14" cy="20" r="1.8" fill="var(--gold)"/>
+      <circle cx="10" cy="58" r="1.8" fill="var(--gold)"/>
+    </svg>
+    <svg class="corner corner-br" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+      <path d="M4 4 C 4 26, 10 40, 30 44 C 18 46, 8 54, 6 68" fill="none" stroke="var(--sage)" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="30" cy="44" r="2.6" fill="var(--rose)"/>
+      <circle cx="14" cy="20" r="1.8" fill="var(--gold)"/>
+      <circle cx="10" cy="58" r="1.8" fill="var(--gold)"/>
+    </svg>
+
+    <div class="mark-row"><span class="mark">❀ 𖥧 ✿ 𖧧</span></div>
+
+    <div class="bloom-indicator">
+      <svg width="34" height="34" viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r="5.5" fill="var(--gold)"/>
+        <ellipse class="petal-svg" id="petal-0" cx="30" cy="16" rx="6.5" ry="11" fill="var(--rose)" transform="rotate(0 30 30) scale(0.2)" style="opacity:0"/>
+        <ellipse class="petal-svg" id="petal-1" cx="30" cy="16" rx="6.5" ry="11" fill="var(--rose)" transform="rotate(90 30 30) scale(0.2)" style="opacity:0"/>
+        <ellipse class="petal-svg" id="petal-2" cx="30" cy="16" rx="6.5" ry="11" fill="var(--rose)" transform="rotate(180 30 30) scale(0.2)" style="opacity:0"/>
+        <ellipse class="petal-svg" id="petal-3" cx="30" cy="16" rx="6.5" ry="11" fill="var(--rose)" transform="rotate(270 30 30) scale(0.2)" style="opacity:0"/>
+      </svg>
     </div>
 
-    <form id="invitationForm" novalidate>
-      <section class="step active" data-step="0">
-        <p class="eyebrow">Première question</p>
-        <h1>Accepterais-tu d’être invitée au restaurant&nbsp;?</h1>
-        <p class="intro">
-          J’aimerais t’offrir une jolie parenthèse, autour d’un bon repas
-          et d’un moment choisi avec soin.
-        </p>
+    <h3 class="kicker">Une invitation</h3>
 
-        <div class="invitation-buttons" id="invitationButtons">
-          <button type="button" class="primary" id="yesBtn">Oui 🥰</button>
-          <button type="button" class="secondary" id="noBtn">Non 😵</button>
-        </div>
-      </section>
+    <div aria-live="polite" class="sr-only" id="live-region"></div>
 
-      <section class="step" data-step="1">
-        <p class="eyebrow">Deuxième question</p>
-        <h2>Qu’aimerais-tu déguster&nbsp;?</h2>
-        <p class="hint">Choisis l’ambiance qui te tente le plus.</p>
+    <div class="step-viewport">
+      <div class="step-inner slide-in-r" id="step-inner"></div>
+    </div>
 
-        <div class="choices">
-          <label class="choice">
-            <input type="radio" name="cuisine" value="Gastronomie française" />
-            <span>Gastronomie française 🇫🇷</span>
-          </label>
+    <div class="petals-layer" id="petals-layer" style="display:none;"></div>
+  </div>
+</div>
 
-          <label class="choice">
-            <input type="radio" name="cuisine" value="Restaurant italien" />
-            <span>Restaurant italien 🇮🇹</span>
-          </label>
+<script>
+(function () {
+  const CUISINES = [
+    { id: "francaise", label: "Gastronomie française", emoji: "🥖" },
+    { id: "italienne", label: "Restaurant italien", emoji: "🍝" },
+    { id: "japonaise", label: "Restaurant japonais", emoji: "🍣" },
+    { id: "brunch", label: "Brunch", emoji: "🥐" },
+  ];
 
-          <label class="choice">
-            <input type="radio" name="cuisine" value="Restaurant japonais" />
-            <span>Restaurant japonais 🇯🇵</span>
-          </label>
+  const TRANSPORTS = [
+    { id: "chercher", label: "Tu viens me chercher", emoji: "🚗" },
+    { id: "uber", label: "Prévois-moi un Uber", emoji: "🚕" },
+    { id: "seule", label: "Je préfère m'organiser de mon côté", emoji: "🌿" },
+  ];
 
-          <label class="choice">
-            <input type="radio" name="cuisine" value="Brunch" />
-            <span>Brunch 🥐</span>
-          </label>
-        </div>
+  function buildDates() {
+    const days = [];
+    const start = new Date(2026, 6, 18);
+    for (let i = 0; i < 9; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const weekday = d.getDay();
+      const isWeekend = weekday === 0 || weekday === 6;
+      days.push({ date: d, isWeekend, slots: isWeekend ? ["midi", "soir"] : ["soir"] });
+    }
+    return days;
+  }
+  const DATES = buildDates();
+  const DAY_NAMES = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const MONTH_NAMES = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function fmtDateShort(d) { return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`; }
 
-        <div class="actions">
-          <button type="button" class="secondary prev">Retour</button>
-          <button type="button" class="primary next" disabled>Continuer</button>
-        </div>
-      </section>
+  const STEP_TITLES = ["Première question", "Deuxième question", "Troisième question", "Dernière question", "Récapitulatif"];
+  const NON_FACES = ["😵", "🙈", "😅", "🏃\u200d♀️", "🥺"];
+  const MAX_DODGES = 4;
 
-      <section class="step" data-step="2">
-        <p class="eyebrow">Troisième question</p>
-        <h2>Quel moment te conviendrait le mieux&nbsp;?</h2>
-        <p class="hint">
-          Entre le samedi 18 juillet et le dimanche 26 juillet 2026.
-          Le week-end est disponible le midi ou le soir, et la semaine le soir.
-        </p>
+  const state = {
+    step: 0,
+    declined: false,
+    direction: 1,
+    dodgeCount: 0,
+    nonPos: null,
+    answers: { accept: null, cuisine: null, dateIdx: null, slot: null, transport: null },
+  };
 
-        <div class="calendar">
-          <div class="date-grid" id="dateGrid"></div>
+  const cardEl = document.getElementById("card");
+  const stepInner = document.getElementById("step-inner");
+  const liveRegion = document.getElementById("live-region");
+  const petalsLayer = document.getElementById("petals-layer");
 
-          <div class="slot-panel">
-            <p class="slot-title">Créneau souhaité</p>
-            <div class="slots" id="slots">
-              <span class="hint" style="margin:0;">Choisis d’abord une date.</span>
-            </div>
+  function esc(s) {
+    const div = document.createElement("div");
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function updateBloom() {
+    const bloom = state.declined ? 0 : Math.min(state.step + 1, 4);
+    const sealed = state.step === 5;
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById("petal-" + i);
+      const angle = i * 90;
+      const on = i < bloom;
+      el.style.opacity = on ? "1" : "0";
+      el.setAttribute("transform", `rotate(${angle} 30 30)`);
+      el.style.transform = `rotate(${angle}deg) scale(${on ? 1 : 0.2})`;
+      el.setAttribute("fill", sealed ? "var(--wine-deep)" : "var(--rose)");
+      el.style.transitionDelay = (i * 70) + "ms";
+    }
+  }
+
+  function canContinue(step) {
+    const a = state.answers;
+    if (step === 0) return a.accept !== null;
+    if (step === 1) return a.cuisine !== null;
+    if (step === 2) return a.dateIdx !== null && a.slot !== null;
+    if (step === 3) return a.transport !== null;
+    return true;
+  }
+
+  function goto(n) {
+    state.direction = n > state.step ? 1 : -1;
+    state.step = n;
+    render();
+  }
+
+  function dodgeNon(zone, btn) {
+    if (state.dodgeCount >= MAX_DODGES) return;
+    const zoneRect = zone.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const maxX = Math.max(zoneRect.width - btnRect.width, 0);
+    const maxY = Math.max(zoneRect.height - btnRect.height, 0);
+    state.nonPos = { left: Math.random() * maxX, top: Math.random() * maxY };
+    state.dodgeCount += 1;
+    renderQ1Only();
+  }
+
+  function renderQ1Only() {
+    // Re-render only the dynamic bits of question 1 without a full re-render,
+    // so the button keeps its DOM identity while it dodges.
+    const btn = document.getElementById("non-btn");
+    const note = document.getElementById("dodge-note");
+    if (!btn) return;
+    if (state.nonPos) {
+      btn.style.position = "absolute";
+      btn.style.left = state.nonPos.left + "px";
+      btn.style.top = state.nonPos.top + "px";
+    }
+    btn.textContent = "Non " + NON_FACES[Math.min(state.dodgeCount, NON_FACES.length - 1)];
+    if (note) {
+      note.style.display = (state.dodgeCount > 0 && state.dodgeCount < MAX_DODGES) ? "block" : "none";
+    }
+  }
+
+  function renderDeclined() {
+    stepInner.className = "step-inner center-text";
+    stepInner.innerHTML = `
+      <p class="eyebrow">C'est noté</p>
+      <h1 class="title title-sm">Pas de souci, une autre fois peut-être.</h1>
+      <p class="body-text">Merci d'avoir pris le temps de répondre.</p>
+      <button class="btn btn-ghost" id="back-from-decline" style="margin-top:1.6rem;">Revenir en arrière</button>
+    `;
+    document.getElementById("back-from-decline").addEventListener("click", () => {
+      state.declined = false;
+      state.answers.accept = null;
+      state.dodgeCount = 0;
+      state.nonPos = null;
+      goto(0);
+    });
+    updateBloom();
+  }
+
+  function render() {
+    cardEl.classList.toggle("card-confirmed", state.step === 5);
+    petalsLayer.style.display = state.step === 5 ? "block" : "none";
+
+    if (state.declined) {
+      renderDeclined();
+      return;
+    }
+
+    liveRegion.textContent = STEP_TITLES[Math.min(state.step, 4)] || "";
+    stepInner.className = "step-inner " + (state.direction === 1 ? "slide-in-r" : "slide-in-l");
+
+    let eyebrowHtml = "";
+    if (state.step <= 3) {
+      eyebrowHtml = `<p class="eyebrow">${STEP_TITLES[state.step]}</p>`;
+    }
+
+    let bodyHtml = "";
+    const a = state.answers;
+
+    if (state.step === 0) {
+      bodyHtml = `
+        <h1 class="title">Accepterais-tu d'être invitée au restaurant&nbsp;?</h1>
+        <p class="body-text">J'aimerais t'offrir une jolie parenthèse, autour d'un bon repas et d'un moment choisi avec soin.</p>
+        <div class="dodge-zone" id="dodge-zone">
+          <div class="choice-row choice-row-q1">
+            <button class="btn btn-primary" id="btn-oui">Oui 🥰</button>
+            <button class="btn btn-outline non-btn" id="non-btn">Non 😵</button>
           </div>
-
-          <input type="hidden" id="selectedDate" name="date" />
-          <input type="hidden" id="selectedSlot" name="creneau" />
         </div>
-
-        <div class="actions">
-          <button type="button" class="secondary prev">Retour</button>
-          <button type="button" class="primary next" id="dateNext" disabled>Continuer</button>
-        </div>
-      </section>
-
-      <section class="step" data-step="3">
-        <p class="eyebrow">Dernière question</p>
-        <h2>Comment préfères-tu t’organiser pour le trajet&nbsp;?</h2>
-        <p class="hint">Choisis simplement ce qui te convient le mieux.</p>
-
-        <div class="choices">
-          <label class="choice">
-            <input type="radio" name="transport" value="Tu viens me chercher" />
-            <span>Tu viens me chercher 🚗</span>
-          </label>
-
-          <label class="choice">
-            <input type="radio" name="transport" value="Prévois-moi un Uber" />
-            <span>Prévois-moi un Uber 🚕</span>
-          </label>
-
-          <label class="choice">
-            <input type="radio" name="transport" value="Je préfère m’organiser de mon côté" />
-            <span>Je préfère m’organiser de mon côté 🌿</span>
-          </label>
-        </div>
-
-        <div class="actions">
-          <button type="button" class="secondary prev">Retour</button>
-          <button type="button" class="primary next" disabled>Voir le récapitulatif</button>
-        </div>
-      </section>
-
-      <section class="step" data-step="4">
-        <p class="eyebrow">Récapitulatif</p>
-        <h2>Tout semble parfaitement choisi.</h2>
-
-        <div class="summary" id="summary"></div>
-
-        <div class="actions">
-          <button type="button" class="secondary prev">Modifier</button>
-          <button type="button" class="primary" id="confirmBtn">
-            Confirmer mes réponses 💌
-          </button>
-        </div>
-
-        <div class="status" id="submitStatus" aria-live="polite"></div>
-      </section>
-
-      <section class="step thankyou" data-step="5">
-        <p class="eyebrow">Invitation confirmée</p>
-        <h2>Merci d’avoir accepté cette invitation.</h2>
-
-        <p class="note">
-          Ton choix me fait sincèrement plaisir.<br /><br />
-          Considère cette invitation comme une parenthèse que j’ai envie de t’offrir.
-          Tu n’as rien à prévoir, simplement à venir et à profiter pleinement de ce joli moment.
-        </p>
-
-        <div class="summary" id="finalSummary"></div>
-        <div class="status">Tes réponses ont bien été transmises.</div>
-      </section>
-    </form>
-  </main>
-
-  <script>
-    "use strict";
-
-    const WEB3FORMS_ACCESS_KEY = "37cdd501-e32c-4b8a-9032-6028316232bd";
-
-    const form = document.getElementById("invitationForm");
-    const steps = Array.from(document.querySelectorAll(".step"));
-    const progressBar = document.getElementById("progressBar");
-    const invitationButtons = document.getElementById("invitationButtons");
-    const yesBtn = document.getElementById("yesBtn");
-    const noBtn = document.getElementById("noBtn");
-    const dateGrid = document.getElementById("dateGrid");
-    const slotsContainer = document.getElementById("slots");
-    const selectedDateInput = document.getElementById("selectedDate");
-    const selectedSlotInput = document.getElementById("selectedSlot");
-    const dateNext = document.getElementById("dateNext");
-    const summary = document.getElementById("summary");
-    const finalSummary = document.getElementById("finalSummary");
-    const confirmBtn = document.getElementById("confirmBtn");
-    const submitStatus = document.getElementById("submitStatus");
-
-    let currentStep = 0;
-    let invitationAnswer = "Oui 🥰";
-
-    function showStep(index) {
-      steps.forEach((step, stepIndex) => {
-        step.classList.toggle("active", stepIndex === index);
-      });
-
-      currentStep = index;
-      progressBar.style.width = `${Math.min(index + 1, 5) * 20}%`;
-
-      if (index === 4) {
-        renderSummary();
-      }
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function selectedRadioValue(name) {
-      return form.querySelector(`input[name="${name}"]:checked`)?.value || "";
-    }
-
-    function getResponses() {
-      return {
-        invitation: invitationAnswer,
-        cuisine: selectedRadioValue("cuisine"),
-        date: selectedDateInput.value,
-        creneau: selectedSlotInput.value,
-        transport: selectedRadioValue("transport")
-      };
-    }
-
-    function formatDate(dateValue) {
-      if (!dateValue) return "";
-
-      const date = new Date(`${dateValue}T12:00:00`);
-
-      return new Intl.DateTimeFormat("fr-FR", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }).format(date);
-    }
-
-    function renderSummary() {
-      const responses = getResponses();
-
-      const content = `
-        <div><strong>Invitation :</strong> ${responses.invitation}</div>
-        <div><strong>Cuisine :</strong> ${responses.cuisine}</div>
-        <div><strong>Date :</strong> ${formatDate(responses.date)}</div>
-        <div><strong>Créneau :</strong> ${responses.creneau}</div>
-        <div><strong>Transport :</strong> ${responses.transport}</div>
+        <p class="tiny-note" id="dodge-note" style="display:none;">Il semblerait que le "non" ne veuille pas se laisser attraper...</p>
       `;
-
-      summary.innerHTML = content;
-      finalSummary.innerHTML = content;
+    } else if (state.step === 1) {
+      bodyHtml = `
+        <h2 class="title title-sm">Qu'aimerais-tu déguster&nbsp;?</h2>
+        <p class="body-text">Choisis l'ambiance qui te tente le plus.</p>
+        <div class="option-grid">
+          ${CUISINES.map(c => `
+            <button class="option-card ${a.cuisine === c.id ? "is-selected" : ""}" data-cuisine="${c.id}">
+              <span class="option-emoji">${c.emoji}</span><span>${esc(c.label)}</span>
+            </button>`).join("")}
+        </div>
+        <div class="nav-row">
+          <button class="btn btn-ghost" id="nav-back">← Retour</button>
+          <button class="btn btn-primary" id="nav-next" ${canContinue(1) ? "" : "disabled"}>Continuer</button>
+        </div>
+      `;
+    } else if (state.step === 2) {
+      const selectedDate = a.dateIdx !== null ? DATES[a.dateIdx] : null;
+      bodyHtml = `
+        <h2 class="title title-sm">Quel moment te conviendrait le mieux&nbsp;?</h2>
+        <p class="body-text">Entre le samedi 18 et le dimanche 26 juillet 2026. Le week-end est disponible le midi ou le soir, la semaine le soir.</p>
+        <div class="date-grid">
+          ${DATES.map((d, i) => `
+            <button class="date-chip ${a.dateIdx === i ? "is-selected" : ""}" data-date-idx="${i}">${fmtDateShort(d.date)}</button>
+          `).join("")}
+        </div>
+        ${selectedDate ? `
+          <div class="slot-row">
+            ${selectedDate.slots.map(s => `
+              <button class="btn btn-outline btn-small ${a.slot === s ? "is-selected" : ""}" data-slot="${s}">
+                ${s === "midi" ? "Midi ☀️" : "Soir 🌙"}
+              </button>`).join("")}
+          </div>` : ""}
+        <div class="nav-row">
+          <button class="btn btn-ghost" id="nav-back">← Retour</button>
+          <button class="btn btn-primary" id="nav-next" ${canContinue(2) ? "" : "disabled"}>Continuer</button>
+        </div>
+      `;
+    } else if (state.step === 3) {
+      bodyHtml = `
+        <h2 class="title title-sm">Comment préfères-tu t'organiser pour le trajet&nbsp;?</h2>
+        <p class="body-text">Choisis simplement ce qui te convient le mieux.</p>
+        <div class="option-grid">
+          ${TRANSPORTS.map(t => `
+            <button class="option-card ${a.transport === t.id ? "is-selected" : ""}" data-transport="${t.id}">
+              <span class="option-emoji">${t.emoji}</span><span>${esc(t.label)}</span>
+            </button>`).join("")}
+        </div>
+        <div class="nav-row">
+          <button class="btn btn-ghost" id="nav-back">← Retour</button>
+          <button class="btn btn-primary" id="nav-next" ${canContinue(3) ? "" : "disabled"}>Voir le récapitulatif</button>
+        </div>
+      `;
+    } else if (state.step === 4) {
+      const selectedDate = DATES[a.dateIdx];
+      const cuisine = CUISINES.find(c => c.id === a.cuisine);
+      const transport = TRANSPORTS.find(t => t.id === a.transport);
+      bodyHtml = `
+        <h2 class="title title-sm">Tout semble parfaitement choisi.</h2>
+        <ul class="recap-list">
+          <li><span>Cuisine</span><strong>${esc(cuisine.label)}</strong></li>
+          <li><span>Date</span><strong>${fmtDateShort(selectedDate.date)}</strong></li>
+          <li><span>Moment</span><strong>${a.slot === "midi" ? "Midi" : "Soir"}</strong></li>
+          <li><span>Trajet</span><strong>${esc(transport.label)}</strong></li>
+        </ul>
+        <div class="choice-row">
+          <button class="btn btn-outline" id="recap-modifier">Modifier</button>
+          <button class="btn btn-primary" id="recap-confirmer">Confirmer mes réponses 💌</button>
+        </div>
+        <p class="submit-status" id="submit-status" aria-live="polite"></p>
+      `;
+    } else if (state.step === 5) {
+      bodyHtml = `
+        <div class="center-text">
+          <div class="seal-wrap seal-drop" aria-hidden="true">
+            <svg width="86" height="86" viewBox="0 0 86 86">
+              <circle cx="43" cy="43" r="38" fill="var(--wine-deep)"/>
+              <circle cx="43" cy="43" r="38" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="2"/>
+              <g transform="translate(43,43)">
+                ${[0,60,120,180,240,300].map(ang => `<ellipse cx="0" cy="-15" rx="5.5" ry="9.5" fill="rgba(230,200,170,0.18)" transform="rotate(${ang})"/>`).join("")}
+                <circle r="4.5" fill="rgba(230,200,170,0.25)"/>
+              </g>
+            </svg>
+          </div>
+          <h2 class="title title-sm" style="margin-top:1rem;">Merci d'avoir accepté cette invitation.</h2>
+          <p class="body-text">Ton choix me fait sincèrement plaisir. Considère cette invitation comme une parenthèse que j'ai envie de t'offrir. Tu n'as rien à prévoir, simplement à venir et à profiter pleinement de ce joli moment.</p>
+          <p class="tiny-note">Tes réponses ont bien été transmises.</p>
+        </div>
+      `;
     }
 
-    yesBtn.addEventListener("click", () => {
-      invitationAnswer = "Oui 🥰";
-      showStep(1);
-    });
+    stepInner.innerHTML = eyebrowHtml + bodyHtml;
+    updateBloom();
+    attachHandlers();
+    if (state.step === 5) spawnPetals();
+  }
 
-    function moveNoButton(pointerX, pointerY) {
-      const areaRect = invitationButtons.getBoundingClientRect();
-      const buttonRect = noBtn.getBoundingClientRect();
-      const centerX = buttonRect.left + buttonRect.width / 2;
-      const centerY = buttonRect.top + buttonRect.height / 2;
-      const distance = Math.hypot(pointerX - centerX, pointerY - centerY);
+  const WEB3FORMS_ACCESS_KEY = "37cdd501-e32c-4b8a-9032-6028316232bd";
 
-      if (distance > 125) return;
+  function formatDateLong(date) {
+    return new Intl.DateTimeFormat("fr-FR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(date);
+  }
 
-      const maxX = Math.max(0, areaRect.width - buttonRect.width);
-      const maxY = Math.max(0, areaRect.height - buttonRect.height);
+  async function submitToWeb3Forms() {
+    const a = state.answers;
+    const selectedDate = DATES[a.dateIdx];
+    const cuisine = CUISINES.find(c => c.id === a.cuisine);
+    const transport = TRANSPORTS.find(t => t.id === a.transport);
+    const confirmBtn = document.getElementById("recap-confirmer");
+    const statusEl = document.getElementById("submit-status");
 
-      let nextX = 0;
-      let nextY = 0;
-      let attempts = 0;
-
-      do {
-        nextX = Math.random() * maxX;
-        nextY = Math.random() * maxY;
-        attempts += 1;
-      } while (
-        attempts < 24 &&
-        Math.hypot(
-          areaRect.left + nextX + buttonRect.width / 2 - pointerX,
-          areaRect.top + nextY + buttonRect.height / 2 - pointerY
-        ) < 135
-      );
-
-      noBtn.style.transform = "none";
-      noBtn.style.left = `${nextX}px`;
-      noBtn.style.top = `${nextY}px`;
+    if (!selectedDate || !cuisine || !transport || !a.slot) {
+      statusEl.textContent = "Certaines réponses sont manquantes.";
+      statusEl.classList.add("is-error");
+      return;
     }
 
-    document.addEventListener("pointermove", (event) => {
-      if (currentStep === 0) {
-        moveNoButton(event.clientX, event.clientY);
-      }
-    });
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Envoi en cours…";
+    statusEl.textContent = "Transmission de tes réponses…";
+    statusEl.classList.remove("is-error");
 
-    ["pointerenter", "pointerdown", "click", "touchstart"].forEach((eventName) => {
-      noBtn.addEventListener(
-        eventName,
-        (event) => {
-          event.preventDefault();
+    const momentLabel = a.slot === "midi" ? "Midi" : "Soir";
+    const dateLabel = formatDateLong(selectedDate.date);
 
-          moveNoButton(
-            event.clientX ?? window.innerWidth / 2,
-            event.clientY ?? window.innerHeight / 2
-          );
+    const payload = {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: "Nouvelle réponse à l’invitation",
+      from_name: "Invitation au restaurant",
+      invitation: "Oui 🥰",
+      cuisine: cuisine.label,
+      date: dateLabel,
+      moment: momentLabel,
+      transport: transport.label,
+      message:
+        "Invitation : Oui 🥰\n" +
+        "Cuisine : " + cuisine.label + "\n" +
+        "Date : " + dateLabel + "\n" +
+        "Moment : " + momentLabel + "\n" +
+        "Transport : " + transport.label
+    };
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
         },
-        { passive: false }
-      );
-    });
+        body: JSON.stringify(payload)
+      });
 
-    document.querySelectorAll(".choice input").forEach((input) => {
-      input.addEventListener("change", () => {
-        const groupName = input.name;
+      const result = await response.json();
 
-        document.querySelectorAll(`input[name="${groupName}"]`).forEach((item) => {
-          item.closest(".choice").classList.toggle("selected", item.checked);
-        });
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.message || "L’envoi a échoué.");
+      }
 
-        const step = input.closest(".step");
-        const nextButton = step.querySelector(".next");
+      statusEl.textContent = "Réponses envoyées.";
+      goto(5);
+    } catch (error) {
+      console.error("Erreur Web3Forms :", error);
+      statusEl.textContent =
+        "L’envoi n’a pas abouti. Vérifie la connexion internet puis réessaie.";
+      statusEl.classList.add("is-error");
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Confirmer mes réponses 💌";
+    }
+  }
 
-        if (nextButton) {
-          nextButton.disabled = false;
+  function attachHandlers() {
+    const a = state.answers;
+
+    if (state.step === 0) {
+      const zone = document.getElementById("dodge-zone");
+      const nonBtn = document.getElementById("non-btn");
+      const ouiBtn = document.getElementById("btn-oui");
+
+      ouiBtn.addEventListener("click", () => {
+        a.accept = true;
+        goto(1);
+      });
+
+      nonBtn.addEventListener("mouseenter", () => dodgeNon(zone, nonBtn));
+      nonBtn.addEventListener("click", (e) => {
+        if (state.dodgeCount < MAX_DODGES) {
+          e.preventDefault();
+          dodgeNon(zone, nonBtn);
+          return;
         }
-      });
-    });
-
-    function createDateCards() {
-      const weekdayFormatter = new Intl.DateTimeFormat("fr-FR", {
-        weekday: "short"
+        state.declined = true;
+        render();
       });
 
-      const monthFormatter = new Intl.DateTimeFormat("fr-FR", {
-        month: "long"
+      // restore in-progress dodge position if we came back to this step
+      if (state.nonPos) renderQ1Only();
+    }
+
+    if (state.step === 1) {
+      document.querySelectorAll("[data-cuisine]").forEach(btn => {
+        btn.addEventListener("click", () => { a.cuisine = btn.dataset.cuisine; render(); });
       });
+      wireNav(0, 2);
+    }
 
-      for (let day = 18; day <= 26; day += 1) {
-        const date = new Date(2026, 6, day, 12, 0, 0);
-        const dateValue = [
-          date.getFullYear(),
-          String(date.getMonth() + 1).padStart(2, "0"),
-          String(date.getDate()).padStart(2, "0")
-        ].join("-");
-
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "date-card";
-        button.dataset.date = dateValue;
-        button.innerHTML = `
-          <span class="weekday">${weekdayFormatter.format(date)}</span>
-          <span class="day">${date.getDate()}</span>
-          <span class="month">${monthFormatter.format(date)}</span>
-        `;
-
-        button.addEventListener("click", () => {
-          document.querySelectorAll(".date-card").forEach((card) => {
-            card.classList.remove("selected");
-          });
-
-          button.classList.add("selected");
-          selectedDateInput.value = dateValue;
-          selectedSlotInput.value = "";
-          dateNext.disabled = true;
-          renderSlots(date);
+    if (state.step === 2) {
+      document.querySelectorAll("[data-date-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.dateIdx);
+          a.dateIdx = idx;
+          a.slot = DATES[idx].slots.length === 1 ? DATES[idx].slots[0] : null;
+          render();
         });
-
-        dateGrid.appendChild(button);
-      }
-    }
-
-    function renderSlots(date) {
-      const dayOfWeek = date.getDay();
-      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-
-      const availableSlots = isWeekend
-        ? [
-            { value: "Midi, vers 12 h 30", label: "Midi · 12 h 30" },
-            { value: "Soir, vers 19 h 30", label: "Soir · 19 h 30" }
-          ]
-        : [{ value: "Soir, vers 19 h 30", label: "Soir · 19 h 30" }];
-
-      slotsContainer.innerHTML = "";
-
-      availableSlots.forEach((slot) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "slot-btn";
-        button.textContent = slot.label;
-
-        button.addEventListener("click", () => {
-          document.querySelectorAll(".slot-btn").forEach((slotButton) => {
-            slotButton.classList.remove("selected");
-          });
-
-          button.classList.add("selected");
-          selectedSlotInput.value = slot.value;
-          dateNext.disabled = false;
-        });
-
-        slotsContainer.appendChild(button);
       });
-    }
-
-    document.querySelectorAll(".next").forEach((button) => {
-      button.addEventListener("click", () => {
-        showStep(currentStep + 1);
+      document.querySelectorAll("[data-slot]").forEach(btn => {
+        btn.addEventListener("click", () => { a.slot = btn.dataset.slot; render(); });
       });
-    });
+      wireNav(1, 3);
+    }
 
-    document.querySelectorAll(".prev").forEach((button) => {
-      button.addEventListener("click", () => {
-        showStep(currentStep - 1);
+    if (state.step === 3) {
+      document.querySelectorAll("[data-transport]").forEach(btn => {
+        btn.addEventListener("click", () => { a.transport = btn.dataset.transport; render(); });
       });
-    });
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-    });
-
-    async function sendResponses() {
-      renderSummary();
-
-      const responses = getResponses();
-
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = "Envoi en cours…";
-      submitStatus.classList.remove("error");
-      submitStatus.textContent = "Transmission de tes choix…";
-
-      const payload = {
-        access_key: WEB3FORMS_ACCESS_KEY,
-        subject: "Nouvelle réponse à l’invitation",
-        from_name: "Invitation au restaurant",
-        invitation: responses.invitation,
-        cuisine: responses.cuisine,
-        date: formatDate(responses.date),
-        creneau: responses.creneau,
-        transport: responses.transport,
-        message:
-          `Invitation : ${responses.invitation}\n` +
-          `Cuisine : ${responses.cuisine}\n` +
-          `Date : ${formatDate(responses.date)}\n` +
-          `Créneau : ${responses.creneau}\n` +
-          `Transport : ${responses.transport}`
-      };
-
-      try {
-        const response = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || result.success !== true) {
-          throw new Error(result.message || "L’envoi a échoué.");
-        }
-
-        submitStatus.textContent = "";
-        showStep(5);
-        launchPetals();
-      } catch (error) {
-        console.error("Erreur Web3Forms :", error);
-        submitStatus.classList.add("error");
-        submitStatus.textContent =
-          "L’envoi n’a pas abouti. Vérifie la connexion internet, puis réessaie.";
-      } finally {
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = "Confirmer mes réponses 💌";
-      }
+      wireNav(2, 4);
     }
 
-    confirmBtn.addEventListener("click", sendResponses);
-
-    function launchPetals() {
-      const symbols = ["🌸", "❀", "✿", "𖧧"];
-
-      for (let index = 0; index < 34; index += 1) {
-        const petal = document.createElement("span");
-        petal.className = "petal";
-        petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-        petal.style.left = `${Math.random() * 100}vw`;
-        petal.style.fontSize = `${14 + Math.random() * 18}px`;
-        petal.style.opacity = `${0.5 + Math.random() * 0.4}`;
-        petal.style.setProperty("--drift", `${-100 + Math.random() * 200}px`);
-        petal.style.animationDuration = `${4 + Math.random() * 3}s`;
-        petal.style.animationDelay = `${Math.random() * 1.3}s`;
-
-        document.body.appendChild(petal);
-        window.setTimeout(() => petal.remove(), 8000);
-      }
+    if (state.step === 4) {
+      document.getElementById("recap-modifier").addEventListener("click", () => goto(0));
+      document.getElementById("recap-confirmer").addEventListener("click", submitToWeb3Forms);
     }
+  }
 
-    createDateCards();
-  </script>
+  function wireNav(back, next) {
+    const backBtn = document.getElementById("nav-back");
+    const nextBtn = document.getElementById("nav-next");
+    if (backBtn) backBtn.addEventListener("click", () => goto(back));
+    if (nextBtn) nextBtn.addEventListener("click", () => { if (!nextBtn.disabled) goto(next); });
+  }
+
+  function spawnPetals() {
+    petalsLayer.innerHTML = "";
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const span = document.createElement("span");
+      span.className = "petal";
+      const left = Math.random() * 100;
+      const delay = Math.random() * 1.4;
+      const duration = 3.2 + Math.random() * 2.2;
+      const rot = Math.random() * 360;
+      const drift = (Math.random() - 0.5) * 60;
+      const size = 8 + Math.random() * 7;
+      span.style.left = left + "%";
+      span.style.animationDelay = delay + "s";
+      span.style.animationDuration = duration + "s";
+      span.style.setProperty("--drift", drift + "px");
+      span.style.setProperty("--rot", rot + "deg");
+      span.style.width = size + "px";
+      span.style.height = (size * 1.3) + "px";
+      petalsLayer.appendChild(span);
+    }
+  }
+
+  render();
+})();
+</script>
 </body>
 </html>
