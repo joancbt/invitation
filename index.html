@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Une invitation rien que pour toi</title>
+  <style>
+    :root {
+      --cream: #f7f0e5;
+      --paper: rgba(255, 252, 247, 0.94);
+      --rose: #b75f73;
+      --rose-dark: #874254;
+      --sage: #7f9474;
+      --ink: #473d39;
+      --muted: #746864;
+      --line: rgba(112, 83, 75, 0.14);
+      --shadow: 0 28px 80px rgba(83, 59, 53, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      overflow-x: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(183, 95, 115, 0.18), transparent 28%),
+        radial-gradient(circle at 90% 85%, rgba(127, 148, 116, 0.2), transparent 28%),
+        linear-gradient(135deg, #f9f3e9 0%, #eee2d2 100%);
+      display: grid;
+      place-items: center;
+    }
+
+    body::before,
+    body::after {
+      content: "❀";
+      position: fixed;
+      pointer-events: none;
+      font-family: Georgia, serif;
+      font-size: clamp(12rem, 25vw, 24rem);
+      line-height: 1;
+      opacity: 0.06;
+      z-index: 0;
+    }
+
+    body::before {
+      left: -5rem;
+      top: -6rem;
+      color: var(--rose);
+      transform: rotate(-18deg);
+    }
+
+    body::after {
+      right: -4rem;
+      bottom: -7rem;
+      color: var(--sage);
+      transform: rotate(18deg);
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(94vw, 760px);
+      min-height: 560px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--sage);
+      letter-spacing: .16rem;
+      white-space: nowrap;
+    }
+
+    .progress {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #eadfd4;
+      overflow: hidden;
+    }
+
+    .progress > span {
+      display: block;
+      width: 20%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--sage), var(--rose));
+      transition: width .35s ease;
+    }
+
+    .step {
+      display: none;
+      min-height: 450px;
+      animation: reveal .35s ease both;
+    }
+
+    .step.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--sage);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .16rem;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      color: var(--rose-dark);
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 7vw, 4.8rem);
+      line-height: 1.02;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.08;
+    }
+
+    .intro, .hint {
+      margin: 18px 0 28px;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .choices {
+      display: grid;
+      gap: 14px;
+      margin: 4px 0 28px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.62);
+      color: var(--ink);
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-2px);
+      border-color: rgba(183,95,115,.38);
+    }
+
+    .choice.selected {
+      border-color: var(--rose);
+      background: rgba(183,95,115,.1);
+      box-shadow: inset 0 0 0 1px rgba(183,95,115,.12);
+    }
+
+    .choice input {
+      accent-color: var(--rose);
+      transform: scale(1.15);
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 4px 0 28px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 16px 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,.78);
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 4px rgba(183,95,115,.1);
+    }
+
+    .invitation-buttons {
+      position: relative;
+      min-height: 170px;
+      margin: 8px 0 12px;
+    }
+
+    #yesInvitation,
+    #noInvitation {
+      position: absolute;
+      top: 42px;
+      min-width: 140px;
+    }
+
+    #yesInvitation {
+      left: 20%;
+    }
+
+    #noInvitation {
+      left: 58%;
+    }
+
+    .runaway {
+      z-index: 3;
+    }
+
+
+    .calendar-panel {
+      display: grid;
+      gap: 22px;
+      margin: 10px 0 28px;
+    }
+
+    .date-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .date-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px 12px;
+      background: rgba(255,255,255,.62);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: center;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .date-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(183,95,115,.4);
+    }
+
+    .date-card.selected {
+      border-color: var(--rose);
+      background: rgba(183,95,115,.1);
+      box-shadow: inset 0 0 0 1px rgba(183,95,115,.12);
+    }
+
+    .date-card .weekday {
+      display: block;
+      color: var(--sage);
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08rem;
+    }
+
+    .date-card .day {
+      display: block;
+      margin: 4px 0 2px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--rose-dark);
+      font-size: 1.55rem;
+    }
+
+    .date-card .month {
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .slot-block {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.52);
+    }
+
+    .slot-title {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .slot-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .slot-button {
+      border: 1px solid var(--line);
+      background: #f2e9de;
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .slot-button.selected {
+      color: white;
+      border-color: transparent;
+      background: linear-gradient(135deg, #c66e82, #a64e62);
+      box-shadow: 0 10px 22px rgba(166,78,98,.2);
+    }
+
+    .music-toggle {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 50%;
+      z-index: 30;
+      color: var(--rose-dark);
+      background: rgba(255,252,247,.92);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 28px rgba(83,59,53,.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .music-toggle.active {
+      color: white;
+      background: linear-gradient(135deg, #c66e82, #a64e62);
+    }
+
+    .floating-botanicals span {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      color: rgba(127,148,116,.12);
+      font-size: clamp(1.5rem, 4vw, 3.5rem);
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    .floating-botanicals span:nth-child(1) { left: 7%; top: 23%; }
+    .floating-botanicals span:nth-child(2) { right: 10%; top: 18%; animation-delay: -3s; }
+    .floating-botanicals span:nth-child(3) { left: 15%; bottom: 13%; animation-delay: -6s; }
+    .floating-botanicals span:nth-child(4) { right: 16%; bottom: 16%; animation-delay: -8s; }
+    .floating-botanicals span:nth-child(5) { left: 48%; top: 7%; animation-delay: -4s; }
+
+    .petal {
+      position: fixed;
+      top: -40px;
+      z-index: 40;
+      pointer-events: none;
+      animation: petalFall linear forwards;
+    }
+
+    .sending {
+      opacity: .65;
+      pointer-events: none;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(-10px, -8px, 0) rotate(-6deg); }
+      to { transform: translate3d(14px, 12px, 0) rotate(8deg); }
+    }
+
+    @keyframes petalFall {
+      to {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(540deg);
+        opacity: 0;
+      }
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 15px 23px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, #c66e82, #a64e62);
+      box-shadow: 0 12px 28px rgba(166,78,98,.25);
+    }
+
+    .secondary {
+      color: var(--ink);
+      background: #eee4d8;
+    }
+
+    .primary:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .summary {
+      margin: 24px 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255,255,255,.58);
+      line-height: 1.75;
+    }
+
+    .summary strong {
+      color: var(--rose-dark);
+    }
+
+    .thankyou {
+      text-align: center;
+      align-items: center;
+    }
+
+    .note {
+      max-width: 620px;
+      margin: 20px auto 8px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 1.05rem;
+    }
+
+    .tiny {
+      margin-top: 14px;
+      color: #91847f;
+      font-size: .86rem;
+    }
+
+    .status {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--sage);
+      font-weight: 700;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .card { min-height: 650px; padding: 22px 18px; border-radius: 24px; }
+      .date-grid { grid-template-columns: 1fr; }
+      .date-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .music-toggle { right: 14px; bottom: 14px; }
+
+      .invitation-buttons {
+        min-height: 210px;
+      }
+
+      #yesInvitation {
+        left: 50%;
+        top: 30px;
+        transform: translateX(-50%);
+      }
+
+      #yesInvitation:hover {
+        transform: translateX(-50%) translateY(-2px);
+      }
+
+      #noInvitation {
+        left: 50%;
+        top: 112px;
+        transform: translateX(-50%);
+      }
+      .actions { justify-content: stretch; }
+      .actions button { flex: 1; }
+      .brand { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="topbar">
+      <div class="brand">❀ UNE INVITATION ❀</div>
+      <div class="progress" aria-label="Progression">
+        <span id="progressBar"></span>
+      </div>
+    </div>
+
+    <form id="invitationForm">
+      <section class="step active" data-step="1">
+        <p class="eyebrow">Première question</p>
+        <h1>Accepterais-tu de partager un dîner avec moi&nbsp;?</h1>
+        <p class="intro">
+          J’aimerais t’inviter au restaurant pour une parenthèse agréable,
+          sans autre programme que de bien manger et de profiter du moment.
+        </p>
+
+        <div class="invitation-buttons" id="invitationButtons">
+          <button type="button" class="primary" id="yesInvitation">Oui 🥰</button>
+          <button type="button" class="secondary runaway" id="noInvitation">Non 😵</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="2">
+        <p class="eyebrow">Deuxième question</p>
+        <h2>Qu’aimerais-tu déguster&nbsp;?</h2>
+        <p class="hint">Choisis l’ambiance qui te tente le plus.</p>
+
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="cuisine" value="Gastronomie française" />
+            <span>Gastronomie française 🇫🇷</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="cuisine" value="Restaurant italien" />
+            <span>Restaurant italien 🇮🇹</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="cuisine" value="Restaurant japonais" />
+            <span>Restaurant japonais 🇯🇵</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="cuisine" value="Brunch" />
+            <span>Brunch 🥐</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="secondary prev">Retour</button>
+          <button type="button" class="primary next" disabled>Continuer</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="3">
+        <p class="eyebrow">Troisième question</p>
+        <h2>Quel moment te conviendrait le mieux&nbsp;?</h2>
+        <p class="hint">
+          Entre le samedi 18 juillet et le dimanche 26 juillet 2026 au soir.
+        </p>
+
+        <div class="calendar-panel">
+          <div class="date-cards" id="dateCards"></div>
+
+          <div class="slot-block">
+            <p class="slot-title">Créneau souhaité</p>
+            <div class="slot-options" id="slotOptions"></div>
+          </div>
+
+          <input type="hidden" id="date" name="date" required />
+          <input type="hidden" id="time" name="heure" required />
+        </div>
+
+        <div class="actions">
+          <button type="button" class="secondary prev">Retour</button>
+          <button type="button" class="primary next" disabled>Continuer</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="4">
+        <p class="eyebrow">Dernière question</p>
+        <h2>Comment préfères-tu t’organiser pour le trajet&nbsp;?</h2>
+        <p class="hint">Le confort diplomatique avant tout.</p>
+
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="transport" value="Tu viens me chercher" />
+            <span>Tu viens me chercher 🚗</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="transport" value="Prévois-moi un Uber" />
+            <span>Prévois-moi un Uber 🚕</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="transport" value="Je préfère m’organiser de mon côté" />
+            <span>Je préfère m’organiser de mon côté 🌿</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="secondary prev">Retour</button>
+          <button type="button" class="primary next" disabled>Voir le récapitulatif</button>
+        </div>
+      </section>
+
+      <section class="step" data-step="5">
+        <p class="eyebrow">Récapitulatif</p>
+        <h2>Tout semble parfaitement choisi.</h2>
+
+        <div class="summary" id="summary"></div>
+
+        <div class="actions">
+          <button type="button" class="secondary prev">Modifier</button>
+          <button type="button" class="primary" id="confirmBtn">Confirmer mes réponses 💌</button>
+        </div>
+        <div class="status" id="submitStatus" aria-live="polite"></div>
+      </section>
+
+      <section class="step thankyou" data-step="6">
+        <h2>Merci d'avoir accepté cette invitation.</h2>
+        <p class="note">
+          Ton choix me fait sincèrement plaisir.<br><br>
+          Considère cette invitation comme une parenthèse que j’ai envie de t’offrir.
+          Tu n’as rien à prévoir, simplement à venir et à profiter pleinement de ce joli moment.
+        </p>
+        <p class="tiny">
+          Tes choix ont bien été transmis.
+        </p>
+
+        <div class="summary" id="finalSummary"></div>
+
+        <div class="status" id="status"></div>
+      </section>
+    </form>
+  </main>
+
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="Activer ou couper l’ambiance sonore">
+    ♫
+  </button>
+
+  <audio id="ambientAudio" loop preload="none">
+    <source src="" type="audio/mpeg">
+  </audio>
+
+  <div class="floating-botanicals" aria-hidden="true">
+    <span>❀</span><span>𖥧</span><span>❁</span><span>𖧧</span><span>✿</span>
+  </div>
+
+  <script>
+    const form = document.getElementById("invitationForm");
+    const steps = [...document.querySelectorAll(".step")];
+    const progressBar = document.getElementById("progressBar");
+    const summary = document.getElementById("summary");
+    const finalSummary = document.getElementById("finalSummary");
+    const status = document.getElementById("status");
+    const dateInput = document.getElementById("date");
+    const timeInput = document.getElementById("time");
+    const dateCards = document.getElementById("dateCards");
+    const slotOptions = document.getElementById("slotOptions");
+    const yesInvitation = document.getElementById("yesInvitation");
+    const noInvitation = document.getElementById("noInvitation");
+    const invitationButtons = document.getElementById("invitationButtons");
+    const musicToggle = document.getElementById("musicToggle");
+    const ambientAudio = document.getElementById("ambientAudio");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const submitStatus = document.getElementById("submitStatus");
+
+    const WEB3FORMS_ACCESS_KEY = "37cdd501-e32c-4b8a-9032-6028316232bd";
+    let currentStep = 0;
+    let responseText = "";
+
+    function showStep(index) {
+      steps.forEach((step, i) => step.classList.toggle("active", i === index));
+      currentStep = index;
+      const visibleProgress = Math.min(index + 1, 5);
+      progressBar.style.width = `${visibleProgress * 20}%`;
+
+      if (index === 4) renderSummary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectedValue(name) {
+      return form.querySelector(`input[name="${name}"]:checked`)?.value
+        || form.querySelector(`input[name="${name}"]`)?.value
+        || "";
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      return new Intl.DateTimeFormat("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(new Date(`${value}T12:00:00`));
+    }
+
+    function getResponses() {
+      return {
+        invitation: selectedValue("invitation"),
+        cuisine: selectedValue("cuisine"),
+        date: dateInput.value,
+        heure: timeInput.value,
+        transport: selectedValue("transport")
+      };
+    }
+
+    function renderSummary() {
+      const r = getResponses();
+      const html = `
+        <div><strong>Invitation :</strong> ${r.invitation}</div>
+        <div><strong>Cuisine :</strong> ${r.cuisine}</div>
+        <div><strong>Date :</strong> ${formatDate(r.date)}</div>
+        <div><strong>Créneau :</strong> ${r.heure}</div>
+        <div><strong>Transport :</strong> ${r.transport}</div>
+      `;
+      summary.innerHTML = html;
+      finalSummary.innerHTML = html;
+
+      responseText =
+`Réponses à l'invitation
+
+Invitation : ${r.invitation}
+Cuisine : ${r.cuisine}
+Date : ${formatDate(r.date)}
+Créneau : ${r.heure}
+Transport : ${r.transport}`;
+    }
+
+    function setInvitationAnswer(value) {
+      let hidden = form.querySelector('input[name="invitation"]');
+      if (!hidden) {
+        hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.name = "invitation";
+        form.appendChild(hidden);
+      }
+      hidden.value = value;
+    }
+
+    yesInvitation.addEventListener("click", () => {
+      setInvitationAnswer("Oui 🥰");
+      showStep(1);
+    });
+
+    function moveNoInvitation(pointerX, pointerY) {
+      const areaRect = invitationButtons.getBoundingClientRect();
+      const btnRect = noInvitation.getBoundingClientRect();
+      const centerX = btnRect.left + btnRect.width / 2;
+      const centerY = btnRect.top + btnRect.height / 2;
+      const distance = Math.hypot(pointerX - centerX, pointerY - centerY);
+
+      if (distance > 120) return;
+
+      const maxX = Math.max(0, areaRect.width - btnRect.width);
+      const maxY = Math.max(0, areaRect.height - btnRect.height);
+      let newX = 0;
+      let newY = 0;
+      let attempts = 0;
+
+      do {
+        newX = Math.random() * maxX;
+        newY = Math.random() * maxY;
+        attempts++;
+      } while (
+        attempts < 24 &&
+        Math.hypot(
+          areaRect.left + newX + btnRect.width / 2 - pointerX,
+          areaRect.top + newY + btnRect.height / 2 - pointerY
+        ) < 130
+      );
+
+      noInvitation.style.transform = "none";
+      noInvitation.style.left = `${newX}px`;
+      noInvitation.style.top = `${newY}px`;
+    }
+
+    document.addEventListener("pointermove", event => {
+      if (currentStep === 0) moveNoInvitation(event.clientX, event.clientY);
+    });
+
+    ["pointerenter", "mousedown", "touchstart", "click"].forEach(eventName => {
+      noInvitation.addEventListener(eventName, event => {
+        event.preventDefault();
+        moveNoInvitation(
+          event.clientX ?? window.innerWidth / 2,
+          event.clientY ?? window.innerHeight / 2
+        );
+      }, { passive: false });
+    });
+
+    document.querySelectorAll(".choice input").forEach(input => {
+      input.addEventListener("change", () => {
+        const group = input.name;
+        document.querySelectorAll(`input[name="${group}"]`).forEach(item => {
+          item.closest(".choice")?.classList.toggle("selected", item.checked);
+        });
+        input.closest(".step").querySelector(".next").disabled = false;
+      });
+    });
+
+    const availableDates = [];
+    for (let day = 18; day <= 26; day++) {
+      availableDates.push(new Date(2026, 6, day, 12, 0, 0));
+    }
+
+    function renderDateCards() {
+      dateCards.innerHTML = "";
+      const weekdayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short" });
+      const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long" });
+
+      availableDates.forEach(date => {
+        const value = [
+          date.getFullYear(),
+          String(date.getMonth() + 1).padStart(2, "0"),
+          String(date.getDate()).padStart(2, "0")
+        ].join("-");
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "date-card";
+        button.dataset.value = value;
+        button.innerHTML = `
+          <span class="weekday">${weekdayFmt.format(date)}</span>
+          <span class="day">${date.getDate()}</span>
+          <span class="month">${monthFmt.format(date)}</span>
+        `;
+
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".date-card").forEach(card => card.classList.remove("selected"));
+          button.classList.add("selected");
+          dateInput.value = value;
+          timeInput.value = "";
+          renderSlots(date);
+          updateDateStep();
+        });
+
+        dateCards.appendChild(button);
+      });
+    }
+
+    function renderSlots(date) {
+      const day = date.getDay();
+      const isWeekend = day === 0 || day === 6;
+      const slots = isWeekend
+        ? [
+            { value: "Midi, vers 12 h 30", label: "Midi · 12 h 30" },
+            { value: "Soir, vers 19 h 30", label: "Soir · 19 h 30" }
+          ]
+        : [
+            { value: "Soir, vers 19 h 30", label: "Soir · 19 h 30" }
+          ];
+
+      slotOptions.innerHTML = "";
+      slots.forEach(slot => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "slot-button";
+        button.textContent = slot.label;
+
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".slot-button").forEach(item => item.classList.remove("selected"));
+          button.classList.add("selected");
+          timeInput.value = slot.value;
+          updateDateStep();
+        });
+
+        slotOptions.appendChild(button);
+      });
+    }
+
+    function updateDateStep() {
+      steps[2].querySelector(".next").disabled = !(dateInput.value && timeInput.value);
+    }
+
+    document.querySelectorAll(".next").forEach(button => {
+      button.addEventListener("click", () => showStep(currentStep + 1));
+    });
+
+    document.querySelectorAll(".prev").forEach(button => {
+      button.addEventListener("click", () => showStep(currentStep - 1));
+    });
+
+    async function submitResponses() {
+      renderSummary();
+
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Envoi en cours…";
+      submitStatus.textContent = "Transmission de tes choix…";
+
+      const r = getResponses();
+      const payload = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: "Nouvelle réponse à l’invitation",
+        from_name: "Invitation au restaurant",
+        invitation: r.invitation,
+        cuisine: r.cuisine,
+        date: formatDate(r.date),
+        creneau: r.heure,
+        transport: r.transport,
+        message: responseText
+      };
+
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.message || "Le service a refusé l’envoi.");
+        }
+
+        submitStatus.textContent = "";
+        showStep(5);
+        status.textContent = "Tes réponses ont bien été envoyées.";
+        launchPetals();
+      } catch (error) {
+        console.error("Erreur Web3Forms :", error);
+        submitStatus.textContent =
+          "L’envoi n’a pas abouti. Vérifie la connexion internet puis réessaie.";
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = "Confirmer mes réponses 💌";
+      }
+    }
+
+    confirmBtn.addEventListener("click", submitResponses);
+
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+    });
+
+    function launchPetals() {
+      const symbols = ["🌸", "❀", "✿", "𖧧"];
+      for (let i = 0; i < 34; i++) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.fontSize = `${14 + Math.random() * 18}px`;
+        petal.style.opacity = `${0.5 + Math.random() * 0.4}`;
+        petal.style.setProperty("--drift", `${-100 + Math.random() * 200}px`);
+        petal.style.animationDuration = `${4 + Math.random() * 3}s`;
+        petal.style.animationDelay = `${Math.random() * 1.3}s`;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 8000);
+      }
+    }
+
+    musicToggle.addEventListener("click", async () => {
+      // Aucun fichier audio n'est intégré par défaut pour éviter une ressource externe fragile.
+      // Le bouton reste prêt si un fichier MP3 est ajouté dans la balise <audio>.
+      if (!ambientAudio.querySelector("source")?.getAttribute("src")) {
+        musicToggle.title = "Ajoute un fichier MP3 dans la balise audio pour activer la musique.";
+        musicToggle.classList.toggle("active");
+        return;
+      }
+
+      if (ambientAudio.paused) {
+        await ambientAudio.play();
+        musicToggle.classList.add("active");
+      } else {
+        ambientAudio.pause();
+        musicToggle.classList.remove("active");
+      }
+    });
+
+    renderDateCards();
+  </script>
+</body>
+</html>
